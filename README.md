@@ -23,7 +23,7 @@ only fetches when a file of `oro-services/` is missing, so it works offline once
 file and `versions.yaml` (a checkout fetched before `versions.yaml` existed needs one fetch, online).
 Plain `docker compose` commands need `oro-services/` (Oro's compose file and `versions.yaml`) to exist: if you
 deleted it, run `make oro-services` first, even to stop the stack. The Dev Container runs the same check when it opens (a `.env` is needed).
-`oro-services/` is not ignored by git: commit it with your project or ignore it, as you prefer (a committed copy also
+`oro-services/` is not ignored by Git: commit it with your project or ignore it, as you prefer (a committed copy also
 gets `versions.yaml` and a changed `.oro-services` marker at the next fetch).
 
 ### Native mode (Symfony CLI on the host)
@@ -65,14 +65,17 @@ change with Oro (for example `oroinc/pgsql` up to 6.1, the official `postgres` i
 
 ## Supported Versions
 
-| Version | PHP (`.php-version`) | Node (`.nvmrc`) | PostgreSQL (from Oro's file) | Preset |
-|---|---|---|---|---|
-| OroCommerce 5.1 | 8.2 | 18.18, set by the preset (`.nvmrc` says 18; Oro 5.1 requires npm <10) | 13.7 | `.env.51` |
-| OroCommerce 6.0 | 8.3 | 20 | 13.7 | `.env.60` |
-| OroCommerce 6.1 | 8.4 | 22 | 17.4 | `.env.61` |
-| OroCommerce 7.0 | 8.5 | 24 | 18.3 (official `postgres` image) | `.env.70` |
+| Version         | PHP (`.php-version`) | Node (`.nvmrc`)                                                       | PostgreSQL (from Oro's file)     | Preset    |
+| --------------- | -------------------- | --------------------------------------------------------------------- | -------------------------------- | --------- |
+| OroCommerce 5.1 | 8.2                  | 18.18, set by the preset (`.nvmrc` says 18; Oro 5.1 requires npm <10) | 13.7                             | `.env.51` |
+| OroCommerce 6.0 | 8.3                  | 20                                                                    | 13.7                             | `.env.60` |
+| OroCommerce 6.1 | 8.4                  | 22                                                                    | 17.4                             | `.env.61` |
+| OroCommerce 7.0 | 8.5                  | 24                                                                    | 18.3 (official `postgres` image) | `.env.70` |
 
 Copy the preset to `.env` before building: `cp .env.61 .env`
+
+The CI checks 6.0, 6.1 and 7.0. A fresh 5.1 install now fails: npm picks dependency releases that need Node 20,
+while Oro 5.1 requires Node 18. Existing 5.1 projects, which have their `package-lock.json`, are not affected.
 
 The PHP and Node versions come from the Oro application itself: `make oro-services` reads its `.php-version` and
 `.nvmrc` at the preset's `ORO_VERSION` and writes them to `oro-services/versions.yaml`, which `compose.yaml` extends.
@@ -86,6 +89,7 @@ The images include pnpm, pinned in the Dockerfile's `node` stage: Oro 7.x calls 
 > **Upgrading an existing setup:** re-copy the preset, run `make oro-services`, then
 > `docker compose down --remove-orphans`: it also removes the old `database` container, which keeps
 > running otherwise.
+>
 > - PHP and Node now come from the application (`oro-services/versions.yaml`), not from the presets: run
 >   `make oro-services` (or any `make` target that builds or starts the stack, which fetches again by itself), since
 >   plain `docker compose` commands fail until that file exists. `PHP_VERSION` / `NODE_VERSION` lines left in your
@@ -114,7 +118,7 @@ The images include pnpm, pinned in the Dockerfile's `node` stage: Oro 7.x calls 
 The PHP images are now built on Debian (glibc), like upstream symfony-docker, instead of Alpine (musl).
 
 - Rebuild every image: `make build`.
-- In a mounted project, reinstall the front-end dependencies: some native Node packages (`@swc/core`,
+- In a mounted project, reinstall the frontend dependencies: some native Node packages (`@swc/core`,
   `@parcel/watcher`, ...) ship one binary for musl and another for glibc, so delete `node_modules` and run
   `make sf c=oro:assets:install` (Oro reinstalls them with npm, or pnpm on 7.x, when `node_modules` is missing).
 - A Dockerfile that extends ours with `apk add` must use `apt-get update` and `apt-get install` instead, with

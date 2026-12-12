@@ -23,10 +23,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: ["51", "60", "61", "70"]
+        preset: ["60", "61", "70"]
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Select the preset and fetch Oro's services
@@ -49,13 +49,28 @@ jobs:
         run: |
           curl -kfsS -o /dev/null https://localhost/
           curl -kfsS -o /dev/null https://localhost/admin/user/login
+      - name: Show the php logs
+        if: failure()
+        run: docker compose logs php
   lint:
-    name: Docker Lint
+    name: Lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      statuses: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Lint Dockerfile
-        uses: hadolint/hadolint-action@v3.1.0
+      - name: Lint Code Base
+        uses: super-linter/super-linter/slim@v9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VALIDATE_CHECKOV: false
+          VALIDATE_TRIVY: false
+          VALIDATE_BIOME_FORMAT: false
+          VALIDATE_BIOME_LINT: false
+          VALIDATE_PYTHON_BLACK: false

@@ -9,13 +9,13 @@ The Symfony CLI finds those services by itself: it reads the running containers 
 
 Measured once, on an Apple M4 Pro with Colima (6 CPUs), Oro 6.1.8, dev environment, Xdebug off:
 
-| Step | PHP in Docker | PHP on the host | |
-|---|---|---|---|
-| Storefront `/`, warm | 1000 ms | 222 ms | 4.5x faster |
-| First request after `cache:clear` | 2.0 s | 0.88 s | 2.3x faster |
-| Back-office grid (`/admin/user`) | 1554 ms | 802 ms | 1.9x faster |
-| `cache:clear` | 26.1 s | 25.3 s | about the same |
-| `oro:install` | 91 s | 115 s | 26 % slower |
+| Step                              | PHP in Docker | PHP on the host |                |
+| --------------------------------- | ------------- | --------------- | -------------- |
+| Storefront `/`, warm              | 1000 ms       | 222 ms          | 4.5x faster    |
+| First request after `cache:clear` | 2.0 s         | 0.88 s          | 2.3x faster    |
+| Back-office grid (`/admin/user`)  | 1554 ms       | 802 ms          | 1.9x faster    |
+| `cache:clear`                     | 26.1 s        | 25.3 s          | about the same |
+| `oro:install`                     | 91 s          | 115 s           | 26 % slower    |
 
 Page loads gain the most, because PHP reads the project's files from the disk instead of through Docker's file
 sharing. Steps dominated by SQL gain little or lose, because every query crosses Colima's port forwarder.
@@ -56,7 +56,12 @@ You need an Oro application in the checkout: either an existing Oro project with
    ```yaml
    workers:
      oro_consumer:
-       cmd: ['sh', '-c', 'while :; do symfony console oro:message-queue:consume -vv; sleep 1; done']
+       cmd:
+         [
+           "sh",
+           "-c",
+           "while :; do symfony console oro:message-queue:consume -vv; sleep 1; done",
+         ]
    ```
 
 5. Create `var/data` if it is missing (`mkdir -p var/data`): the Docker stack keeps `var/` in a volume.
@@ -67,24 +72,25 @@ The three files are yours: add them to `.git/info/exclude` if you do not want to
 
 ## Daily use
 
-| Task | Command |
-|---|---|
-| Start | `make services-up`, then `symfony server:start -d` |
-| Stop | `symfony server:stop`, then `make services-down` |
-| Console | `symfony console …` |
-| Composer | `symfony composer …` |
-| Logs | `symfony server:log` |
-| Tests | `ORO_ENV=test symfony php bin/phpunit …` |
+| Task     | Command                                            |
+| -------- | -------------------------------------------------- |
+| Start    | `make services-up`, then `symfony server:start -d` |
+| Stop     | `symfony server:stop`, then `make services-down`   |
+| Console  | `symfony console …`                                |
+| Composer | `symfony composer …`                               |
+| Logs     | `symfony server:log`                               |
+| Tests    | `ORO_ENV=test symfony php bin/phpunit …`           |
 
 Use `symfony console`, `symfony composer` and `symfony php` rather than plain `php`: only they get the services'
 variables and the project's `.ini` files.
 
-To go back to PHP in Docker: `symfony server:stop`, then `make up`. Modules built in `node_modules` on one side may
+To go back to PHP in Docker: `symfony server:stop`, then `make up`. Modules compiled into `node_modules` on one side may
 not run on the other: delete `node_modules` and rebuild the assets after a switch.
 
 ## Xdebug
 
 Load Xdebug in the PHP of `.php-version` (`symfony php -v` shows it), then:
+
 - web requests: start the server with the mode, `XDEBUG_MODE=debug symfony server:start -d`, and trigger a session
   from the browser (the `XDEBUG_SESSION` cookie or an Xdebug extension);
 - console commands: `XDEBUG_MODE=debug XDEBUG_SESSION=1 symfony console …`.

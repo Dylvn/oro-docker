@@ -80,12 +80,7 @@ rm -f "$TMP/new/.php-version" "$TMP/new/.nvmrc"
 cat >"$TMP/new/versions.yaml" <<EOF
 # Written by frankenphp/oro-services.sh from $ORO_PACKAGE $ORO_VERSION (.php-version, .nvmrc).
 # A PHP_VERSION or NODE_VERSION set in .env or exported in the shell wins over these values.
-services:
-  php:
-    build:
-      args:
-        PHP_VERSION: "\${PHP_VERSION:-$PHP}"
-        NODE_VERSION: "\${NODE_VERSION:-$NODE}"
+services: {php: {build: {args: {PHP_VERSION: "\${PHP_VERSION:-$PHP}", NODE_VERSION: "\${NODE_VERSION:-$NODE}"}}}}
 EOF
 echo "$INPUTS" >"$TMP/new/.oro-services"
 

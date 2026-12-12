@@ -105,7 +105,7 @@ to inject options block, directive or configuration.
 | `CADDY_SERVER_LOG_OPTIONS`      | the [server log options block](https://caddyserver.com/docs/caddyfile/directives/log), one per line                                                                                     |               |
 | `SERVER_NAME`                   | the server name or address                                                                                                                                                              | `localhost`   |
 | `FRANKENPHP_CONFIG`             | a list of extra [FrankenPHP global directives](https://frankenphp.dev/docs/config/#caddyfile-config), one per line                                                                      |               |
-| `FRANKENPHP_WORKER_MODE`        | `on` to run `public/index.php` as a [FrankenPHP worker](https://frankenphp.dev/docs/worker/), `off` for classic mode                                                                   | `off`         |
+| `FRANKENPHP_WORKER_MODE`        | `on` to run `public/index.php` as a [FrankenPHP worker](https://frankenphp.dev/docs/worker/), `off` for classic mode                                                                    | `off`         |
 | `FRANKENPHP_WORKER_CONFIG`      | a list of extra [FrankenPHP worker directives](https://frankenphp.dev/docs/config/#caddyfile-config), one per line; used only when `FRANKENPHP_WORKER_MODE=on`                          |               |
 
 <!-- markdownlint-enable MD013 -->

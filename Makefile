@@ -14,9 +14,9 @@ ORO_VERSIONS = oro-services/versions.yaml
 
 # Misc
 .DEFAULT_GOAL = help
-.PHONY        : help build up start down logs sh composer vendor sf cc install consume \
-                test unit functional behat behat-suite test-all up-test selenium-up selenium-down \
-                oro-services services-up services-down FORCE
+.PHONY        : help build up start down logs sh composer vendor sf cc install consume
+.PHONY        : test unit functional behat behat-suite test-all up-test selenium-up selenium-down
+.PHONY        : oro-services services-up services-down FORCE
 
 ## —— 🎵 🐳 The Symfony Docker Makefile 🐳 🎵 ——————————————————————————————————
 help: ## Outputs this help screen
