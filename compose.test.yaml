@@ -1,0 +1,18 @@
+# Selenium for Behat (make up-test, make behat); noVNC at http://localhost:7900
+
+services:
+  selenium:
+    image: selenium/standalone-chromium:latest
+    shm_size: "2gb"
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+    environment:
+      SE_NODE_MAX_SESSIONS: ${SE_NODE_MAX_SESSIONS:-3}
+      SE_VNC_NO_PASSWORD: 1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4444/wd/hub/status"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s

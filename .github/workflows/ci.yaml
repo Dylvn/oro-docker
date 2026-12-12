@@ -1,0 +1,76 @@
+---
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request: ~
+  workflow_dispatch: ~
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (Oro preset ${{ matrix.preset }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: ["60", "61", "70"]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select the preset and fetch Oro's services
+        run: |
+          cp ".env.${PRESET}" .env
+          make oro-services
+        env:
+          PRESET: ${{ matrix.preset }}
+      - name: Build Docker images
+        run: docker compose build
+      - name: Start services (the first start installs the Oro application)
+        run: docker compose up --wait --wait-timeout 1800
+      - name: Install OroCommerce
+        run: >-
+          docker compose exec -T php bin/console oro:install --no-interaction --timeout=0
+          --language=en --formatting-code=en_US --organization-name=CI --sample-data=n
+          --user-name=admin --user-email=admin@example.com --user-firstname=CI --user-lastname=Test
+          --user-password=ci-admin --application-url=https://localhost
+      - name: Check HTTPS reachability
+        run: |
+          curl -kfsS -o /dev/null https://localhost/
+          curl -kfsS -o /dev/null https://localhost/admin/user/login
+      - name: Show the php logs
+        if: failure()
+        run: docker compose logs php
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      statuses: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lint Code Base
+        uses: super-linter/super-linter/slim@v9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VALIDATE_CHECKOV: false
+          VALIDATE_TRIVY: false
+          VALIDATE_BIOME_FORMAT: false
+          VALIDATE_BIOME_LINT: false
+          VALIDATE_PYTHON_BLACK: false

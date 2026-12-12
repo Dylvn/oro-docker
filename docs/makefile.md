@@ -19,18 +19,29 @@ You can also find a more complete example in this [snippet](https://www.strangeb
 If you want to run make from within the `php` container, in the [Dockerfile](/Dockerfile),
 add:
 
+<!-- markdownlint-disable MD010 -->
+
 ```diff
-gettext \
-git \
-+make \
+ 	gettext \
+ 	git \
++	make \
 ```
+
+<!-- markdownlint-enable MD010 -->
 
 And rebuild the PHP image.
 
-> [!NOTE]  
-> If you are using Windows, you have to install [chocolatey.org](https://chocolatey.org/) or [Cygwin](http://cygwin.com) to use the `make` command. Check out this [StackOverflow question](https://stackoverflow.com/q/2532234/633864) for more explanations.
+> [!NOTE]
+>
+> If you are using Windows, you have to install [chocolatey.org](https://chocolatey.org/)
+> or [Cygwin](http://cygwin.com) to use the `make` command.
+>
+> Check out this [StackOverflow question](https://stackoverflow.com/q/2532234/633864)
+> for more explanations.
 
-## The template
+## The Template
+
+<!-- markdownlint-disable MD010 MD013 -->
 
 ```Makefile
 # Executables (local)
@@ -70,6 +81,9 @@ logs: ## Show live logs
 sh: ## Connect to the FrankenPHP container
 	@$(PHP_CONT) sh
 
+bash: ## Connect to the FrankenPHP container via bash so up and down arrows go to previous commands
+	@$(PHP_CONT) bash
+
 test: ## Start tests with phpunit, pass the parameter "c=" to add options to phpunit, example: make test c="--group e2e --stop-on-failure"
 	@$(eval c ?=)
 	@$(DOCKER_COMP) exec -e APP_ENV=test php bin/phpunit $(c)
@@ -92,3 +106,24 @@ sf: ## List all Symfony commands or pass the parameter "c=" to run a given comma
 cc: c=c:c ## Clear the cache
 cc: sf
 ```
+
+<!-- markdownlint-enable MD010 MD013 -->
+
+## Adding and Modifying Jobs
+
+Make sure to add this configuration to the [.editorconfig](/.editorconfig) file,
+so that it forces your editor to use tabs instead of spaces.
+
+> [!NOTE]
+>
+> Makefiles are not compatible with spaces by default.
+
+```.editorconfig
+
+[Makefile]
+indent_style = tab
+
+```
+
+If you still want to use space, you can configure the prefix in the Makefile itself.
+See [this answer on Stack Exchange](https://retrocomputing.stackexchange.com/a/20303).

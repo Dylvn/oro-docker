@@ -1,0 +1,14 @@
+---
+# Production environment override
+services:
+  php:
+    image: ${IMAGES_PREFIX:-}app-php-prod
+    build:
+      context: .
+      target: frankenphp_prod
+      args:
+        ORO_VERSION: ${ORO_VERSION:-5.1.4}
+        ORO_PACKAGE: ${ORO_PACKAGE:-oro/commerce-crm-application}
+    environment:
+      APP_SECRET: ${APP_SECRET}
+      FRANKENPHP_WORKER_CONFIG: "num ${FRANKENPHP_WORKER_NUM:-2}"

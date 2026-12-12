@@ -1,6 +1,6 @@
-# Gitlab Continuous Integration
+# GitLab Continuous Integration
 
-Here is a Gitlab CI template.
+Here is a GitLab CI template.
 To use it, create a new `.gitlab-ci.yml` file at the root of your project.
 Copy/paste the content in the template section.
 
