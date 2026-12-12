@@ -1,21 +1,46 @@
-services:
-  database:
-    image: oroinc/pgsql:15.3-alpine
-    ports: ["5432"]
-    labels:
-      com.symfony.server.service-prefix: 'ORO_DB'
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-oro_db}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oro_db_pass}
-      POSTGRES_USER: ${POSTGRES_USER:-oro_db_user}
-    volumes:
-      - database_data:/var/lib/postgresql/data:rw
+---
+# Oro's own services for the preset's version, fetched by make oro-services
+include:
+  - path: ${ORO_COMPOSE_FILE:-oro-services/docker-compose.yml}
 
-  redis:
-    labels:
-      com.symfony.server.service-prefix: 'ORO_REDIS'
-    image: redis:6-alpine
-    ports: ["6379"]
+services:
+  php:
+    # PHP_VERSION and NODE_VERSION of the application, written by make oro-services
+    extends:
+      file: ${ORO_VERSIONS_FILE:-oro-services/versions.yaml}
+      service: php
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-localhost}, php:80
+      DEFAULT_URI: https://${SERVER_NAME:-localhost}:${HTTPS_PORT:-443}
+      FRANKENPHP_WORKER_MODE: ${FRANKENPHP_WORKER_MODE:-off}
+      # serverVersion as in Oro's .env-app: a lower bound for Doctrine, whatever PostgreSQL runs
+      ORO_DB_URL: postgresql://oro_db_user:oro_db_pass@pgsql:5432/oro_db?serverVersion=13.7&charset=utf8
+      ORO_REDIS_URL: redis://redis:6379
+      ORO_MAILER_DSN: ${ORO_MAILER_DSN:-smtp://mailcatcher:1025}
+      ORO_PDF_GENERATOR_GOTENBERG_API_URL: http://gotenberg:3000
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - name: http
+        target: 80
+        published: ${HTTP_PORT:-80}
+        protocol: tcp
+      - name: https
+        target: 443
+        published: ${HTTPS_PORT:-443}
+        protocol: tcp
+      - name: http3
+        target: 443
+        published: ${HTTP3_PORT:-443}
+        protocol: udp
+    depends_on:
+      pgsql:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
 volumes:
-    database_data:
+  caddy_data:
+  caddy_config:

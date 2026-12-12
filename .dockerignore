@@ -32,3 +32,8 @@ vendor/
 .env.local
 .env.local.php
 .env.test
+oro-services/
+oro-services.*
+zz-oro-template.ini
+.symfony.local.yaml
+.env-app.local
