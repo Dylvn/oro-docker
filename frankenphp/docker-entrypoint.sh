@@ -44,8 +44,9 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 
 		# PHP_VERSION is the image's full version (e.g. 8.4.22): pin major.minor only
 		PHP_MAJOR_MINOR=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
-		composer require "php:>=$PHP_MAJOR_MINOR"
 		composer config --json extra.symfony.docker 'true'
+		# No update scripts: Oro's delete the front-end lock file; composer install below installs from it
+		composer require --no-install --no-scripts "php:>=$PHP_MAJOR_MINOR"
 
 		# Remove the project install block from this script and compose.yaml
 		if [ -f frankenphp/docker-entrypoint.sh ]; then

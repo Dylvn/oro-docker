@@ -74,8 +74,8 @@ change with Oro (for example `oroinc/pgsql` up to 6.1, the official `postgres` i
 
 Copy the preset to `.env` before building: `cp .env.61 .env`
 
-The CI checks 6.0, 6.1 and 7.0. A fresh 5.1 install now fails: npm picks dependency releases that need Node 20,
-while Oro 5.1 requires Node 18. Existing 5.1 projects, which have their `package-lock.json`, are not affected.
+The CI checks 5.1, 6.0, 6.1 and 7.0. The first start installs the frontend dependencies from the lockfile the
+application ships, as Oro's own `composer install` does.
 
 The PHP and Node versions come from the Oro application itself: `make oro-services` reads its `.php-version` and
 `.nvmrc` at the preset's `ORO_VERSION` and writes them to `oro-services/versions.yaml`, which `compose.yaml` extends.
