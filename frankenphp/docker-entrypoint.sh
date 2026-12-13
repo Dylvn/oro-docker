@@ -23,7 +23,7 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		rm -Rf tmp/
 
 		# Oro moved its Composer repository at 6.0
-		ORO_MAJOR=$(printf '%s\n' "${ORO_VERSION:-5.1.4}" | cut -d. -f1)
+		ORO_MAJOR=$(printf '%s\n' "${ORO_VERSION:-5.1.8}" | cut -d. -f1)
 		if [ "$ORO_MAJOR" -ge 6 ]; then
 			PACKAGIST_URL="https://packagist.oroinc.com"
 		else
@@ -32,7 +32,7 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 
 		composer create-project \
 			"${ORO_PACKAGE:-oro/commerce-crm-application}" tmp \
-			"${ORO_VERSION:-5.1.4}" \
+			"${ORO_VERSION:-5.1.8}" \
 			--repository="{\"type\":\"composer\",\"url\":\"$PACKAGIST_URL\"}" \
 			--no-progress --no-interaction --no-install
 
