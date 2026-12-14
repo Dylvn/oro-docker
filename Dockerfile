@@ -3,7 +3,7 @@
 # Versions
 ARG PHP_VERSION=8.2
 ARG NODE_VERSION=20
-ARG ORO_VERSION=5.1.4
+ARG ORO_VERSION=5.1.8
 ARG ORO_PACKAGE=oro/commerce-crm-application
 
 FROM dunglas/frankenphp:1-php${PHP_VERSION} AS frankenphp_upstream

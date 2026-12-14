@@ -7,7 +7,7 @@ services:
       context: .
       target: frankenphp_dev
       args:
-        ORO_VERSION: ${ORO_VERSION:-5.1.4}
+        ORO_VERSION: ${ORO_VERSION:-5.1.8}
         ORO_PACKAGE: ${ORO_PACKAGE:-oro/commerce-crm-application}
     volumes:
       - ./:/app

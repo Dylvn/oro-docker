@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: ["60", "61", "70"]
+        preset: ["51", "60", "61", "70"]
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

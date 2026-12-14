@@ -65,22 +65,22 @@ change with Oro (for example `oroinc/pgsql` up to 6.1, the official `postgres` i
 
 ## Supported Versions
 
-| Version         | PHP (`.php-version`) | Node (`.nvmrc`)                                                       | PostgreSQL (from Oro's file)     | Preset    |
-| --------------- | -------------------- | --------------------------------------------------------------------- | -------------------------------- | --------- |
-| OroCommerce 5.1 | 8.2                  | 18.18, set by the preset (`.nvmrc` says 18; Oro 5.1 requires npm <10) | 13.7                             | `.env.51` |
-| OroCommerce 6.0 | 8.3                  | 20                                                                    | 13.7                             | `.env.60` |
-| OroCommerce 6.1 | 8.4                  | 22                                                                    | 17.4                             | `.env.61` |
-| OroCommerce 7.0 | 8.5                  | 24                                                                    | 18.3 (official `postgres` image) | `.env.70` |
+| Version         | PHP (`.php-version`) | Node (`.nvmrc`) | PostgreSQL (from Oro's file)     | Preset    |
+| --------------- | -------------------- | --------------- | -------------------------------- | --------- |
+| OroCommerce 5.1 | 8.2                  | 18              | 13.7                             | `.env.51` |
+| OroCommerce 6.0 | 8.3                  | 20              | 13.7                             | `.env.60` |
+| OroCommerce 6.1 | 8.4                  | 22              | 17.4                             | `.env.61` |
+| OroCommerce 7.0 | 8.5                  | 24              | 18.3 (official `postgres` image) | `.env.70` |
 
 Copy the preset to `.env` before building: `cp .env.61 .env`
 
-The CI checks 6.0, 6.1 and 7.0. A fresh 5.1 install now fails: npm picks dependency releases that need Node 20,
-while Oro 5.1 requires Node 18. Existing 5.1 projects, which have their `package-lock.json`, are not affected.
+The CI checks 5.1, 6.0, 6.1 and 7.0. The first start installs the frontend dependencies from the lockfile the
+application ships, as Oro's own `composer install` does.
 
 The PHP and Node versions come from the Oro application itself: `make oro-services` reads its `.php-version` and
 `.nvmrc` at the preset's `ORO_VERSION` and writes them to `oro-services/versions.yaml`, which `compose.yaml` extends.
 To build with other versions, set them in `.env` (or export them): `PHP_VERSION=8.4`, `NODE_VERSION=22`. A value
-there always wins, as the 5.1 preset's `NODE_VERSION=18.18` does.
+there always wins.
 
 The images include pnpm, pinned in the Dockerfile's `node` stage: Oro 7.x calls it instead of npm.
 `dev-master` (Oro 7.1 development) is not supported yet.
